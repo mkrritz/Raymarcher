@@ -310,11 +310,10 @@ int main() {
     Heap* heaps[static_cast<uint32_t>(Heaps::Count)] = {nullptr};
     HeapsInit(heaps);
     
-    ShaderLog shaderLog = { FocusConsoleLog, nullptr };
     Focus* shaders = FocusOpen("Shaders/",
                                Programs,
-                               static_cast<size_t>(Shaders::Count),
-                               &shaderLog,
+                               (size_t)Shaders::Count,
+                               LogEnum::Console,
                                true);
     ASSERT(shaders == nullptr, "Shader library failed to open.");
     
