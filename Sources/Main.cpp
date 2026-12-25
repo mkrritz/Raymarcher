@@ -20,8 +20,7 @@ void HeapsInit(Heap*[]);
 
 // Camera
 void CameraInit(Heap* const);
-void UpdateCamera(const Focus*,
-                  Camera* const,
+void UpdateCamera(Camera* const,
                   GLuint,
                   float,
                   float);
@@ -33,8 +32,7 @@ Input* NextRecordedInputState();
 
 // UI
 void UIInit(Heap* const);
-void RenderQuadToScreen(const Focus*,
-                        const Camera* const,
+void RenderQuadToScreen(const Camera* const,
                         const UI* const,
                         const GLuint,
                         const GLuint);
@@ -47,8 +45,7 @@ static uint32_t events = 0;
 static uint32_t using_sampler= 0;
 static uint32_t using_volume_sampler = 0;
 
-static void Render(const Focus* shaders,
-                   const Camera* const camera,
+static void Render(const Camera* const camera,
                    const UI* const ui,
                    GLuint scene_handle,
                    float TotalTime,
@@ -78,7 +75,7 @@ static void Render(const Focus* shaders,
         }
     }
     
-    glUseProgram(GetShader(shaders, (size_t)Shaders::Raymarch));
+    glUseProgram(FocusGetShader((size_t)Shaders::Raymarch));
     glBindBufferBase(GL_UNIFORM_BUFFER, 2, ui->ubo_handle[static_cast<uint32_t>(Quads::RAYMARCH)]);
     glBindBufferBase(GL_UNIFORM_BUFFER, 1, camera->ubo_handle);
     glBindBufferBase(GL_UNIFORM_BUFFER, 0, scene_handle);
@@ -310,12 +307,11 @@ int main() {
     Heap* heaps[static_cast<uint32_t>(Heaps::Count)] = {nullptr};
     HeapsInit(heaps);
     
-    Focus* shaders = FocusOpen("Shaders/",
-                               Programs,
-                               (size_t)Shaders::Count,
-                               LogEnum::Console,
-                               true);
-    ASSERT(shaders == nullptr, "Shader library failed to open.");
+    
+    ASSERT(!FocusOpen("Shaders/",
+                      Programs,
+                      (size_t)Shaders::Count,
+                      {FocusLog::Console, true}), "Shader library failed to open.");
     
     CameraInit(heaps[static_cast<uint32_t>(Heaps::Camera)]);
     Camera* const camera = (Camera*)heaps[static_cast<uint32_t>(Heaps::Camera)]->memory;
@@ -404,7 +400,7 @@ int main() {
         UpdateCount += 1;
         glfwPollEvents();
         
-        ReloadShaders(shaders);
+        FocusReload();
         
         while(AccumulatorTime >= dt) {
             AccumulatorTime -= dt;
@@ -425,7 +421,7 @@ int main() {
                 }
             }
             
-            UpdateCamera(shaders, camera, scene_handle, TotalTime, dt);
+            UpdateCamera(camera, scene_handle, TotalTime, dt);
             
             printf("Camera (%.2f, %.2f, %.2f) \r", camera->position->x, camera->position->y, camera->position->z);
         }
@@ -434,18 +430,18 @@ int main() {
         glClearColor(1, 0, 0, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
-        Render(shaders, camera, ui, scene_handle, TotalTime, map, volume);
+        Render(camera, ui, scene_handle, TotalTime, map, volume);
         
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         glClearColor(0, 0, 1, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
-        RenderQuadToScreen(shaders, camera, ui, quad.texture, scene_handle);
+        RenderQuadToScreen(camera, ui, quad.texture, scene_handle);
         
         glfwSwapBuffers(window);
     }
     
-    FocusClose(shaders);
+    FocusClose();
     glfwDestroyWindow(window);
     glfwTerminate();
 

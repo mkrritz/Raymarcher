@@ -8,14 +8,13 @@
 #include "mkr/Camera.h"
 #include "mkr/Window.h"
 
-void RenderQuadToScreen(const Focus* shaders,
-                        const Camera* const camera,
+void RenderQuadToScreen(const Camera* const camera,
                         const UI* const ui,
                         const GLuint texture,
                         const GLuint scene_handle) {
     glBindSampler(0, camera->sampler_clamp_linear);
     
-    glUseProgram(GetShader(shaders, (size_t)Shaders::DrawTexture));
+    glUseProgram(FocusGetShader((size_t)Shaders::DrawTexture));
     glBindBufferBase(GL_UNIFORM_BUFFER, 2, ui->ubo_handle[static_cast<uint32_t>(Quads::SCREEN)]);
     glBindBufferBase(GL_UNIFORM_BUFFER, 0, scene_handle);
     glBindTextureUnit(0, texture);
